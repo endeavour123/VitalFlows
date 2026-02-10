@@ -51,25 +51,23 @@ const NutritionTracker: React.FC<NutritionTrackerProps> = ({ entries, onAddEntry
   };
 
   return (
-    <div className="space-y-6 pb-24">
-      <header className="flex justify-between items-end pt-2">
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <header className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Meal Log</h1>
-          <p className="text-slate-500 text-sm">Upload photos for calorie detection</p>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Nutrition Journal</h1>
+          <p className="text-slate-500 mt-1">AI-powered calorie detection for your meals</p>
         </div>
         <button 
           onClick={() => fileInputRef.current?.click()}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-2xl shadow-lg transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-[1.5rem] shadow-xl shadow-emerald-100 transition-all active:scale-95 flex items-center gap-3 font-black uppercase text-xs tracking-widest disabled:opacity-50"
           disabled={isAnalyzing}
         >
           {isAnalyzing ? (
-            <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
+            <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
           ) : (
-            <>
-              <Icons.Plus />
-              <span className="font-semibold text-sm">Upload Photo</span>
-            </>
+            <Icons.Plus />
           )}
+          <span>Add New Meal</span>
         </button>
       </header>
 
@@ -81,61 +79,80 @@ const NutritionTracker: React.FC<NutritionTrackerProps> = ({ entries, onAddEntry
         onChange={handleImageUpload}
       />
 
-      {isAnalyzing && (
-        <div className="bg-emerald-50 border border-emerald-100 rounded-3xl p-8 text-center animate-pulse">
-          <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-             <div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-          <p className="text-emerald-700 font-bold">AI is calculating calories & portions...</p>
-        </div>
-      )}
-
-      {previewUrl && !isAnalyzing && (
-        <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100">
-          <img src={previewUrl} alt="Preview" className="w-full h-48 object-cover" />
-          <div className="p-4 text-center">
-            <p className="text-slate-500 animate-pulse">Finalizing analysis...</p>
-          </div>
-        </div>
-      )}
-
-      <div className="space-y-4">
-        <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest px-1">Today's Meals</h2>
-        {entries.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-[2.5rem] border border-dashed border-slate-200">
-            <div className="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Icons.Nutrition />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Side: Upload Area / Loading State */}
+        <div className="lg:col-span-4 space-y-6">
+          {isAnalyzing ? (
+            <div className="bg-emerald-50 border border-emerald-100 rounded-[2.5rem] p-10 text-center animate-pulse">
+              <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                 <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+              <h3 className="text-emerald-900 font-black uppercase text-sm tracking-widest mb-2">Analyzing Portions</h3>
+              <p className="text-emerald-700 text-sm font-medium">Gemini is estimating macros and calories from your photo...</p>
             </div>
-            <p className="text-slate-400 font-medium px-8">No meals yet. Upload a photo of your breakfast, lunch or dinner!</p>
+          ) : (
+            <div 
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-white border-2 border-dashed border-slate-200 rounded-[2.5rem] p-12 text-center hover:border-emerald-400 hover:bg-emerald-50/30 transition-all cursor-pointer group"
+            >
+              <div className="w-16 h-16 bg-slate-50 group-hover:bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-colors">
+                <Icons.Nutrition />
+              </div>
+              <h3 className="text-slate-900 font-black uppercase text-sm tracking-widest mb-2">Snap your meal</h3>
+              <p className="text-slate-400 text-sm font-medium px-4">Upload a clear photo of your dish to track calories instantly.</p>
+            </div>
+          )}
+
+          {/* Daily Goal Progress Bar for Nutrition View */}
+          <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white">
+            <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 mb-6">Daily Budget</h4>
+            <div className="flex justify-between items-end mb-3">
+               <div className="text-3xl font-black">{entries.reduce((s,m) => s+m.calories, 0)} <span className="text-sm font-medium opacity-40">kcal</span></div>
+               <div className="text-xs font-bold text-slate-400 tracking-wider">Goal: 2200</div>
+            </div>
+            <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-emerald-500 rounded-full transition-all duration-1000"
+                style={{ width: `${Math.min((entries.reduce((s,m) => s+m.calories, 0) / 2200) * 100, 100)}%` }}
+              ></div>
+            </div>
           </div>
-        ) : (
-          entries.map(entry => (
-            <div key={entry.id} className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 flex gap-4 hover:border-emerald-200 transition-colors">
-              {entry.imageUrl ? (
-                <img src={entry.imageUrl} alt={entry.name} className="w-20 h-20 rounded-2xl object-cover flex-shrink-0" />
-              ) : (
-                <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center flex-shrink-0">
-                  <Icons.Nutrition />
-                </div>
-              )}
-              <div className="flex-1 min-w-0 flex flex-col justify-center">
-                <div className="flex justify-between items-start">
-                  <h4 className="font-bold text-slate-800 truncate leading-tight">{entry.name}</h4>
-                  <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">{new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                </div>
-                <div className="flex items-center gap-3 mt-1.5">
-                  <span className="text-sm font-bold text-slate-600">{entry.calories} kcal</span>
-                  <div className="h-3 w-[1px] bg-slate-200"></div>
-                  <div className="flex gap-2">
-                    <span className="text-[10px] font-bold text-sky-600">P: {entry.protein}g</span>
-                    <span className="text-[10px] font-bold text-indigo-600">C: {entry.carbs}g</span>
-                    <span className="text-[10px] font-bold text-rose-600">F: {entry.fat}g</span>
+        </div>
+
+        {/* Right Side: Log History */}
+        <div className="lg:col-span-8 space-y-6">
+          <h2 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em] ml-2">Timeline</h2>
+          {entries.length === 0 ? (
+            <div className="bg-white rounded-[2.5rem] border border-slate-200 p-20 text-center">
+               <p className="text-slate-400 font-medium text-lg">Your food journal is empty for today.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {entries.map(entry => (
+                <div key={entry.id} className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 hover:border-emerald-200 transition-all group">
+                  <div className="flex gap-4">
+                    {entry.imageUrl ? (
+                      <img src={entry.imageUrl} alt={entry.name} className="w-24 h-24 rounded-2xl object-cover flex-shrink-0" />
+                    ) : (
+                      <div className="w-24 h-24 rounded-2xl bg-slate-100 flex items-center justify-center flex-shrink-0"><Icons.Nutrition /></div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start mb-1">
+                        <h4 className="font-black text-slate-900 truncate tracking-tight">{entry.name}</h4>
+                      </div>
+                      <div className="text-2xl font-black text-emerald-600 mb-2">{entry.calories} <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">kcal</span></div>
+                      <div className="flex gap-2">
+                        <div className="bg-slate-50 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500">P: {entry.protein}g</div>
+                        <div className="bg-slate-50 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500">C: {entry.carbs}g</div>
+                        <div className="bg-slate-50 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500">F: {entry.fat}g</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )).reverse()}
             </div>
-          )).reverse()
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
