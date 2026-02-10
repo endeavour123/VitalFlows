@@ -1,6 +1,6 @@
 {
-  "name": "Copy of VitalityFlow Fitness & Mood Tracker",
-  "description": "A professional mobile-first fitness companion featuring AI-powered calorie detection from food images, workout scheduling, and mood tracking.",
+  "name": "VitalityFlow Pro Dashboard",
+  "description": "Professional health and habit-tracking web dashboard with AI portion detection, goal visualization, and performance insights.",
   "requestFramePermissions": [
     "camera"
   ]
